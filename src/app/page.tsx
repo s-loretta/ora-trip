@@ -14,7 +14,7 @@ export default function Home() {
           />
 
           <video
-            src="/PUB FIGURATIF.mp4"
+            src="/pub-figuratif.mp4"
             autoPlay
             loop
             muted

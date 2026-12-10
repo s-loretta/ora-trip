@@ -50,7 +50,7 @@ export default function RuptureDeStockPage() {
             variants={textReveal}
             className="font-title text-4xl md:text-6xl italic text-white leading-[1.1]"
           >
-            Pièce épuisée
+            Piece epuisee
           </motion.h1>
         </div>
 

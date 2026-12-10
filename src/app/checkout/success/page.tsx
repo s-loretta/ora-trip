@@ -81,7 +81,7 @@ function SuccessContent() {
           </motion.span>
           <div className="overflow-hidden">
             <motion.h1 variants={itemVariants} className="font-title text-6xl md:text-8xl tracking-tighter leading-none text-white italic">
-              {isProcessing ? "TRAITEMENT." : "BIEN REÇU."}
+              {isProcessing ? "TRAITEMENT." : "BIEN RECU."}
             </motion.h1>
           </div>
         </div>
@@ -113,7 +113,7 @@ function SuccessContent() {
             <div className="flex items-center justify-center gap-3">
                <span className={`w-1.5 h-1.5 rounded-full ${isProcessing ? 'bg-orange-400 animate-pulse' : 'bg-white'}`} />
                <span className="text-[10px] text-white uppercase tracking-widest">
-                 {isProcessing ? "Synchronisation Medusa" : "Paiement Sécurisé & Confirmé"}
+                 {isProcessing ? "Synchronisation " : "Paiement Sécurisé & Confirmé"}
                </span>
             </div>
           </motion.div>

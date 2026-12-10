@@ -51,14 +51,14 @@ const addToCart = useCartStore((state) => state.addToCart);
   
   // --- ÉTAT DU SLIDER ET DE LA GALERIE ---
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [isFullscreen, setIsFullscreen] = useState(false); // ⚡️ État de la Lightbox
-  const [isZoomed, setIsZoomed] = useState(false);         // ⚡️ État du Zoom
+  const [isFullscreen, setIsFullscreen] = useState(false); 
+  const [isZoomed, setIsZoomed] = useState(false);         
 
   useEffect(() => {
     if (piece && piece.formats.length > 0) setSelectedFormat(piece.formats[0]);
   }, [piece]);
 
-  // AUTOPLAY DU SLIDER (Se met en pause si la lightbox est ouverte)
+
   useEffect(() => {
     if (!piece || piece.images.length <= 1 || isFullscreen) return;
 
@@ -69,7 +69,7 @@ const addToCart = useCartStore((state) => state.addToCart);
     return () => clearInterval(intervalId);
   }, [piece, isFullscreen]);
 
-  // BLOQUER LE SCROLL DU SITE QUAND LA GALERIE EST OUVERTE
+  
   useEffect(() => {
     if (isFullscreen) {
       document.body.style.overflow = "hidden";
@@ -122,20 +122,18 @@ const addToCart = useCartStore((state) => state.addToCart);
     setIsZoomed(false);
   };
 
-// --- CALCUL DU STOCK VIRTUEL ---
-  // On déduit la quantité déjà présente dans le panier
+
   const quantityInCart = selectedFormat 
     ? cartItems.find((item) => item.variantId === selectedFormat.id || item.id === selectedFormat.id)?.quantity || 0 
     : 0;
   
   const availableStock = selectedFormat ? selectedFormat.stock - quantityInCart : 0;
 
-  // Sécurité : si on change de taille et que l'allocation dépasse le nouveau stock disponible
   useEffect(() => {
     if (allocation > availableStock && availableStock > 0) {
       setAllocation(availableStock);
     } else if (availableStock === 0) {
-      setAllocation(1); // Reset visuel si on ne peut plus rien ajouter
+      setAllocation(1); 
     }
   }, [availableStock, allocation, selectedFormat]);
 
@@ -208,9 +206,9 @@ const handleAcquisition = async () => {
                 key={`fs-${currentImageIndex}`}
                 src={piece.images[currentImageIndex]}
                 alt={`${piece.title} - Plein écran`}
-                drag={isZoomed} // Autorise le glissement uniquement si zoomé
-                dragConstraints={zoomConstraintsRef} // Limite le glissement aux bords de l'écran
-                animate={{ scale: isZoomed ? 2.5 : 1 }} // Zoom x2.5
+                drag={isZoomed} 
+                dragConstraints={zoomConstraintsRef} 
+                animate={{ scale: isZoomed ? 2.5 : 1 }} 
                 transition={luxurySpring}
                 onClick={() => setIsZoomed(!isZoomed)}
                 className={`max-w-[90vw] max-h-[90vh] object-contain select-none ${isZoomed ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in'}`}
@@ -234,7 +232,7 @@ const handleAcquisition = async () => {
             style={{ scale: imageScale, filter: imageFilter }}
             onPointerDown={handlePointerDown}
             onPointerUp={handlePointerUp}
-            onClick={() => setIsFullscreen(true)} // ⚡️ Ouvre la galerie au clic
+            onClick={() => setIsFullscreen(true)} 
           >
             <AnimatePresence mode="wait">
               <motion.img

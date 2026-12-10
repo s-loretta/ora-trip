@@ -11,7 +11,6 @@ export async function GET(req: NextRequest, { params }: { params: Params }) {
   const paymentIntentClientSecret = searchParams.get("payment_intent_client_secret")
   const redirectStatus = searchParams.get("redirect_status") || ""
 
-  // Récupérer le panier pour valider la session de paiement
   const { cart } = await sdk.store.cart.retrieve(cartId, {
     fields: "+payment_collection.payment_sessions.*"
   })
@@ -24,7 +23,6 @@ export async function GET(req: NextRequest, { params }: { params: Params }) {
     (p: any) => p.data.id === paymentIntent
   )
 
-  // Validation de sécurité : client_secret + statut redirect
   if (
     !paymentSession ||
     paymentSession.data.client_secret !== paymentIntentClientSecret ||
@@ -33,16 +31,32 @@ export async function GET(req: NextRequest, { params }: { params: Params }) {
     return NextResponse.redirect(`${origin}/checkout?error=payment_failed`)
   }
 
-  // ✅ L'unique endroit qui crée la commande Medusa
-  const response = await sdk.store.cart.complete(cartId)
+  try {
+    const response = await sdk.store.cart.complete(cartId)
 
-  if (response.type !== "order") {
+    if (response.type !== "order") {
+      return NextResponse.redirect(`${origin}/checkout/rupture-de-stock`)
+    }
+
+    const formatOrderId = `ORA-00${response.order.display_id}`
+
+    return NextResponse.redirect(
+      `${origin}/checkout/success?order_ref=${formatOrderId}`
+    )
+  } catch (error: unknown) {
+    const err = error as { message?: string; response?: { data?: { message?: string } } }
+    const rawMessage = (err?.response?.data?.message || err?.message || "").toLowerCase()
+
+    const isStockIssue =
+      rawMessage.includes("inventory") ||
+      rawMessage.includes("stock") ||
+      rawMessage.includes("insufficient") ||
+      rawMessage.includes("out of stock")
+
+    if (isStockIssue) {
+      return NextResponse.redirect(`${origin}/checkout/rupture-de-stock`)
+    }
+
     return NextResponse.redirect(`${origin}/checkout?error=order_failed`)
   }
-
-  const formatOrderId = `ORA-00${response.order.display_id}`;
-  
-  return NextResponse.redirect(
-    `${origin}/checkout/success?order_ref=${formatOrderId}`
-  );
 }

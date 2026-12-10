@@ -13,7 +13,9 @@ import { CheckoutService } from "@/services/checkout.service"
 import { loadStripe } from "@stripe/stripe-js"
 import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-stripe-js"
 
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_KEY!)
+const stripePromise = loadStripe(
+  process.env.NEXT_PUBLIC_STRIPE_KEY || "pk_live_51TU76mGW6o1q6Y71dGxLUpU5LM50bmn1eK8iLJ6RVtUbwByfx4R0d3W0GjKd0YxO2s3Qmc7D1I1JN3KpF4u5pwO700fujbetHa"
+)
 
 // Arrondit au centime pour éviter les erreurs de calcul des nombres à virgule
 const roundCents = (amount: number) => Math.round(amount * 100) / 100

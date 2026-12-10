@@ -92,15 +92,27 @@ export const CheckoutService = {
   async initializePayment(cartId: string, shippingOptionId: string) {
     try {
       // ⚡️ OPTIMISATION 2 : addShippingMethod nous renvoie déjà le panier mis à jour !
-      const { cart } = await sdk.store.cart.addShippingMethod(cartId, {
-        option_id: shippingOptionId,
-      })
+      let cart: any
+      try {
+        const res = await sdk.store.cart.addShippingMethod(cartId, {
+          option_id: shippingOptionId,
+        })
+        cart = res.cart
+      } catch (e: any) {
+        throw new Error(`[Livraison] ${e?.message || e}`)
+      }
 
       // ⚡️ OPTIMISATION 3 : On supprime la requête 'retrieve' inutile (Gain: ~1 seconde).
       // On passe directement le 'cart' qu'on vient de recevoir à Stripe.
-      const { payment_collection } = await sdk.store.payment.initiatePaymentSession(cart, {
-        provider_id: "pp_stripe_stripe",
-      })
+      let payment_collection: any
+      try {
+        const res = await sdk.store.payment.initiatePaymentSession(cart, {
+          provider_id: "pp_stripe_stripe",
+        })
+        payment_collection = res.payment_collection
+      } catch (e: any) {
+        throw new Error(`[Stripe] ${e?.message || e}`)
+      }
 
       const stripeSession = payment_collection?.payment_sessions?.find(
         (session: any) => session.provider_id === "pp_stripe_stripe"
@@ -111,9 +123,12 @@ export const CheckoutService = {
       }
 
       return stripeSession.data.client_secret as string
-    } catch (error) {
-      console.error("Erreur initialisation paiement :", error)
-      throw new Error("Le module de paiement sécurisé est indisponible.")
+    } catch (error: any) {
+      // On affiche la VRAIE erreur renvoyée par Medusa / Stripe
+      const realMessage =
+        error?.response?.data?.message || error?.message || "Erreur inconnue"
+      console.error("Erreur initialisation paiement :", realMessage, error)
+      throw new Error(`Le module de paiement sécurisé est indisponible. (${realMessage})`)
     }
   },
 

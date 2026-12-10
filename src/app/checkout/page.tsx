@@ -15,6 +15,12 @@ import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_KEY!)
 
+// Arrondit au centime pour éviter les erreurs de calcul des nombres à virgule
+const roundCents = (amount: number) => Math.round(amount * 100) / 100
+
+// Affiche toujours 2 décimales : 53.98
+const formatPrice = (amount: number) => roundCents(amount).toFixed(2)
+
 const translateStripeError = (errorCode: string | undefined): string => {
   switch (errorCode) {
     case "insufficient_funds":
@@ -104,7 +110,7 @@ export default function CheckoutPage() {
   const shippingCost = selectedOption ? (selectedOption.amount ?? 0) : 0
 
   const [serverTotal, setServerTotal] = useState<number | null>(null)
-  const total = serverTotal !== null ? serverTotal : subtotal + shippingCost
+  const total = serverTotal !== null ? serverTotal : roundCents(subtotal + shippingCost)
 
   const {
     register,
@@ -233,7 +239,7 @@ export default function CheckoutPage() {
       setClientSecret(secret)
 
       if (selectedOption && selectedOption.amount != null) {
-        setServerTotal(subtotal + selectedOption.amount)
+        setServerTotal(roundCents(subtotal + selectedOption.amount))
       }
 
       setStep(3)
@@ -399,7 +405,7 @@ export default function CheckoutPage() {
                         key={option.id}
                         title={option.name}
                         delay={option.metadata?.delivery_time || "5-7 jours ouvrés"}
-                        price={option.amount ? `${option.amount} €` : "Offert"}
+                        price={option.amount ? `${formatPrice(option.amount)} EUR` : "Offert"}
                         isActive={selectedShippingId === option.id}
                         onClick={() => {
                           setSelectedShippingId(option.id)
@@ -492,7 +498,7 @@ export default function CheckoutPage() {
                       Taille {item.variantTitle} — Qté: {item.quantity}
                     </p>
                     <p className="text-sm text-white mt-1">
-                      {item.unitPrice * item.quantity} EUR
+                      {formatPrice(item.unitPrice * item.quantity)} EUR
                     </p>
                   </div>
                 </div>
@@ -501,15 +507,15 @@ export default function CheckoutPage() {
             <div className="flex flex-col gap-4 border-t border-light-grey/10 pt-8 mt-4">
               <div className="flex justify-between text-[10px] tracking-widest uppercase text-light-grey/60">
                 <span>Sous-total</span>
-                <span>{subtotal} EUR</span>
+                <span>{formatPrice(subtotal)} EUR</span>
               </div>
               <div className="flex justify-between text-[10px] tracking-widest uppercase text-light-grey/60">
                 <span>Expédition</span>
-                <span>{shippingCost === 0 ? "Offert" : `${shippingCost} €`}</span>
+                <span>{shippingCost === 0 ? "Offert" : `${formatPrice(shippingCost)} EUR`}</span>
               </div>
               <div className="flex justify-between text-xl text-white mt-4 border-t border-light-grey/10 pt-6">
                 <span className="font-light">Total</span>
-                <span>{total} EUR</span>
+                <span>{formatPrice(total)} EUR</span>
               </div>
             </div>
           </div>
@@ -601,7 +607,7 @@ const StripeForm = ({
         disabled={!stripe || isProcessing}
         className="w-full bg-white text-dark py-6 mt-4 font-mono text-[10px] uppercase tracking-[0.5em] font-bold hover:bg-light-grey transition-colors duration-500 disabled:opacity-50 cursor-pointer"
       >
-        {isProcessing ? "TRAITEMENT SÉCURISE..." : `CONFIRMER L'ACHAT — ${totalAmount} €`}
+        {isProcessing ? "TRAITEMENT SÉCURISE..." : `CONFIRMER L'ACHAT — ${formatPrice(totalAmount)} EUR`}
       </button>
     </form>
   )

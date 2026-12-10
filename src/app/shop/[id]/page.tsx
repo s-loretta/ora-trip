@@ -85,6 +85,21 @@ const addToCart = useCartStore((state) => state.addToCart);
   const imageBrightness = useTransform(scrollYProgress, [0, 1], [1, 0.4]);
   const imageFilter = useTransform(imageBrightness, (v) => `brightness(${v})`);
 
+  // ⚡️ Calcul du stock et useEffect placés AVANT les return conditionnels (règle des hooks)
+  const quantityInCart = selectedFormat
+    ? cartItems.find((item) => item.variantId === selectedFormat.id || item.id === selectedFormat.id)?.quantity || 0
+    : 0;
+
+  const availableStock = selectedFormat ? selectedFormat.stock - quantityInCart : 0;
+
+  useEffect(() => {
+    if (allocation > availableStock && availableStock > 0) {
+      setAllocation(availableStock);
+    } else if (availableStock === 0) {
+      setAllocation(1);
+    }
+  }, [availableStock, allocation, selectedFormat]);
+
   if (isLoading || !hasFetched) {
     return (
       <div className="min-h-screen bg-dark flex items-center justify-center">
@@ -122,20 +137,6 @@ const addToCart = useCartStore((state) => state.addToCart);
     setIsZoomed(false);
   };
 
-
-  const quantityInCart = selectedFormat 
-    ? cartItems.find((item) => item.variantId === selectedFormat.id || item.id === selectedFormat.id)?.quantity || 0 
-    : 0;
-  
-  const availableStock = selectedFormat ? selectedFormat.stock - quantityInCart : 0;
-
-  useEffect(() => {
-    if (allocation > availableStock && availableStock > 0) {
-      setAllocation(availableStock);
-    } else if (availableStock === 0) {
-      setAllocation(1); 
-    }
-  }, [availableStock, allocation, selectedFormat]);
 
   const decreaseAllocation = () => setAllocation((prev) => Math.max(1, prev - 1));
   const increaseAllocation = () => {
@@ -346,7 +347,7 @@ const handleAcquisition = async () => {
           </motion.span>
         </AnimatePresence>
       </div>
-      <button onClick={increaseAllocation} disabled={!selectedFormat || allocation >= selectedFormat.stock} className={`pb-1 transition-colors ${!selectedFormat || allocation >= selectedFormat.stock ? "text-light-grey/20 cursor-not-allowed" : "text-light-grey/60 hover:text-white"}`}>+</button>
+      <button onClick={increaseAllocation} disabled={!selectedFormat || allocation >= availableStock} className={`pb-1 transition-colors ${!selectedFormat || allocation >= availableStock ? "text-light-grey/20 cursor-not-allowed" : "text-light-grey/60 hover:text-white"}`}>+</button>
     </div>
 
   </motion.div>

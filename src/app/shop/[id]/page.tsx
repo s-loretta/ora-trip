@@ -333,7 +333,7 @@ const handleAcquisition = async () => {
       )}
       {selectedFormat && availableStock === 0 && (
         <span className="font-mono text-[10px] tracking-widest uppercase text-red-500">
-          Limite atteinte dans le panier
+          Rupture de stock
         </span>
       )}
     </div>

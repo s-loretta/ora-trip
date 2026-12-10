@@ -17,6 +17,20 @@ const stripePromise = loadStripe(
   process.env.NEXT_PUBLIC_STRIPE_KEY || "pk_live_51TU76mGW6o1q6Y71dGxLUpU5LM50bmn1eK8iLJ6RVtUbwByfx4R0d3W0GjKd0YxO2s3Qmc7D1I1JN3KpF4u5pwO700fujbetHa"
 )
 
+// Pays proposés dans le menu déroulant (doivent exister dans ta région Medusa)
+const COUNTRIES = [
+  { code: "FR", name: "France" },
+  { code: "BE", name: "Belgique" },
+  { code: "CH", name: "Suisse" },
+  { code: "LU", name: "Luxembourg" },
+  { code: "MC", name: "Monaco" },
+  { code: "DE", name: "Allemagne" },
+  { code: "ES", name: "Espagne" },
+  { code: "IT", name: "Italie" },
+  { code: "NL", name: "Pays-Bas" },
+  { code: "PT", name: "Portugal" },
+]
+
 // Arrondit au centime pour éviter les erreurs de calcul des nombres à virgule
 const roundCents = (amount: number) => Math.round(amount * 100) / 100
 
@@ -127,6 +141,7 @@ export default function CheckoutPage() {
       firstName: "",
       lastName: "",
       phone: "",
+      country: "FR",
     },
   })
 
@@ -179,7 +194,7 @@ export default function CheckoutPage() {
         address_1: data.address,
         city: data.city,
         postal_code: data.postalCode,
-        country_code: data.country.toLowerCase().slice(0, 2),
+        country_code: data.country.toLowerCase(),
         email: verifiedEmail,
       }
 
@@ -350,11 +365,12 @@ export default function CheckoutPage() {
                   register={register}
                   error={errors.postalCode?.message}
                 />
-                <InputField
-                  label="Pays (ex: FR)"
+                <SelectField
+                  label="Pays"
                   name="country"
                   register={register}
                   error={errors.country?.message}
+                  options={COUNTRIES}
                 />
               </div>
 
@@ -612,6 +628,56 @@ const StripeForm = ({
         {isProcessing ? "TRAITEMENT SÉCURISE..." : `CONFIRMER L'ACHAT — ${formatPrice(totalAmount)} EUR`}
       </button>
     </form>
+  )
+}
+
+const SelectField = ({ label, name, register, error, options }: any) => {
+  const [isFocused, setIsFocused] = useState(false)
+  const { onBlur: rhfOnBlur, ...rest } = register(name)
+
+  return (
+    <div className="relative flex flex-col gap-2 group w-full">
+      <motion.label
+        animate={{ color: isFocused ? "#FFFFFF" : "rgba(195, 195, 195, 0.4)" }}
+        transition={{ duration: 0.5 }}
+        className="text-[10px] tracking-[0.3em] uppercase"
+      >
+        {label}
+      </motion.label>
+      <div className="relative">
+        <select
+          {...rest}
+          autoComplete="country"
+          onFocus={() => setIsFocused(true)}
+          onBlur={(e) => {
+            setIsFocused(false)
+            rhfOnBlur(e)
+          }}
+          className="w-full appearance-none bg-transparent border-b border-light-grey/10 py-4 pr-8 text-white text-sm outline-none ring-0 focus:outline-none focus:ring-0 font-light cursor-pointer"
+        >
+          {options.map((c: { code: string; name: string }) => (
+            <option key={c.code} value={c.code} className="bg-dark text-white">
+              {c.name}
+            </option>
+          ))}
+        </select>
+        {/* Petite flèche */}
+        <span className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-light-grey/40 text-xs">
+          ▾
+        </span>
+        <motion.div
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: isFocused ? 1 : 0 }}
+          transition={{ duration: 0.8, ease: LUXURY_EASE }}
+          className="absolute bottom-0 left-0 w-full h-px bg-white origin-left"
+        />
+      </div>
+      {error && (
+        <span className="absolute -bottom-5 text-red-400/60 text-[9px] uppercase tracking-widest">
+          {error}
+        </span>
+      )}
+    </div>
   )
 }
 

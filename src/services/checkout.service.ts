@@ -71,9 +71,11 @@ export const CheckoutService = {
       })
       
       return updatedCart
-    } catch (error) {
-      console.error("Erreur de synchronisation :", error)
-      throw new Error("Impossible de valider la destination.")
+    } catch (error: any) {
+      const realMessage =
+        error?.response?.data?.message || error?.message || "Erreur inconnue"
+      console.error("Erreur de synchronisation :", realMessage, error)
+      throw new Error(`Impossible de valider la destination. (${realMessage})`)
     }
   },
 
@@ -83,9 +85,11 @@ export const CheckoutService = {
         cart_id: cartId,
       })
       return shipping_options || []
-    } catch (error) {
-      console.error("Erreur options de livraison :", error)
-      throw new Error("Impossible de charger les modes de livraison.")
+    } catch (error: any) {
+      const realMessage =
+        error?.response?.data?.message || error?.message || "Erreur inconnue"
+      console.error("Erreur options de livraison :", realMessage, error)
+      throw new Error(`Impossible de charger les modes de livraison. (${realMessage})`)
     }
   },
 
